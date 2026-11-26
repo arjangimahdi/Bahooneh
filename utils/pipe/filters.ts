@@ -1,3 +1,5 @@
+import type { RequestContext } from "../monitor/context";
+import { observe } from "../monitor/telemetry";
 import { normaliseText, toWords } from "../text/normalise";
 import { BUDGET_CEILING, BUDGET_FLOOR } from "../wizard/options";
 import type { WizardPayload } from "../wizard/schema";
@@ -77,16 +79,34 @@ function removeDuplicates(candidates: readonly Candidate[]): Candidate[] {
     return slots.filter((candidate) => candidate !== null);
 }
 
-export function applyHardFilters(candidates: readonly Candidate[], payload: WizardPayload): Candidate[] {
+export function applyHardFilters(
+    candidates: readonly Candidate[],
+    payload: WizardPayload,
+    ctx?: RequestContext
+): Candidate[] {
     const blocked = blockedKeywords(payload);
 
+    const dropped = { stock: 0, budget: 0, keywords: 0, duplicates: 0 };
     const allowed = candidates.filter(({ product }) => {
-        if (!product.available) return false;
-        if (!withinBudget(product, payload.budget)) return false;
+        if (!product.available) {
+            dropped.stock += 1;
+            return false;
+        }
+        if (!withinBudget(product, payload.budget)) {
+            dropped.budget += 1;
+            return false;
+        }
 
         const titleWords = toWords(product.title);
-        return !blocked.some((keyword) => titleHasKeyword(titleWords, keyword));
+        if (blocked.some((keyword) => titleHasKeyword(titleWords, keyword))) {
+            dropped.keywords += 1;
+            return false;
+        }
+        return true;
     });
 
-    return removeDuplicates(allowed);
+    const kept = removeDuplicates(allowed);
+    dropped.duplicates = allowed.length - kept.length;
+    observe(() => ctx?.log.info({ event: "filters.done", found: candidates.length, kept: kept.length, dropped }));
+    return kept;
 }

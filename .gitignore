@@ -10,9 +10,8 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# wizard autofill
 /.playwright-profile
-/coverage
 
 # next.js
 /.next/
@@ -41,3 +40,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+monitoring/prometheus/metrics-token

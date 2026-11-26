@@ -1,3 +1,5 @@
+import { backgroundContext } from "../monitor/context";
+import { abortOutcome, recordAiOutcome } from "../monitor/telemetry";
 import { z } from "zod";
 import { WizardPayload } from "../wizard/schema";
 import { llm } from "./client";
@@ -105,16 +107,29 @@ export const cleanIntents = (intents: readonly Intent[]): Intent[] => {
     return cleaned;
 };
 
-export async function getLLMOutput(payload: WizardPayload, signal: AbortSignal): Promise<IntentsOutput> {
-    const output = await llm().generate({
-        schema: intentsOutputSchema,
-        system: SYSTEM,
-        user: describeUserPayload(payload),
-        signal,
-    });
+export async function getLLMOutput(
+    payload: WizardPayload,
+    signal: AbortSignal,
+    ctx = backgroundContext
+): Promise<IntentsOutput> {
+    const start = performance.now();
+    try {
+        const output = await llm().generate({
+            schema: intentsOutputSchema,
+            system: SYSTEM,
+            user: describeUserPayload(payload),
+            signal,
+        });
 
-    const intents = cleanIntents(output.intents);
-    if (intents.length === 0) throw new LLMError("no usable intents after cleanup", "bad_output");
+        signal.throwIfAborted();
+        const intents = cleanIntents(output.intents);
+        if (intents.length === 0) throw new LLMError("no usable intents after cleanup", "bad_output");
 
-    return { recipient_label: output.recipient_label.trim(), intents };
+        recordAiOutcome(ctx, "intents", "ok", start);
+        return { recipient_label: output.recipient_label.trim(), intents };
+    } catch (error) {
+        const outcome = signal.aborted ? abortOutcome(signal) : error instanceof LLMError ? error.kind : "internal";
+        recordAiOutcome(ctx, "intents", outcome, start);
+        throw error;
+    }
 }

@@ -27,14 +27,9 @@ pnpm start
 pnpm lint         # eslint (flat config, eslint-config-next core-web-vitals + typescript)
 pnpm typecheck    # tsc --noEmit
 pnpm format       # prettier --write . (format:check to verify)
-pnpm test         # vitest run
-pnpm vitest run path/to/file.test.ts   # single test file
-pnpm vitest -t "test name"             # single test by name
 pnpm fill         # drive an open /wizard tab through every step (Chrome with --remote-debugging-port=9222, dev server running); --until=N stops after step N
 pnpm ollama:up / ollama:down / ollama:logs   # docker compose for a local Ollama — the compose file does not exist yet
 ```
-
-Tests live next to the code as `*.test.ts` (`vitest.config.ts` sets up the `@` alias). Wizard logic is covered by `utils/wizard/schema.test.ts` and `utils/wizard/store.test.ts`; the store test stubs `sessionStorage` so persistence and migrations run in Node.
 
 ## Next.js version note
 
@@ -46,7 +41,7 @@ Current state:
 
 - **Home** (`app/page.tsx`) and the root layout with the brand header.
 - **Wizard** (`/wizard`) is complete. `components/wizard/WizardShell.tsx` renders the five step components from `components/wizard/steps/`, owns navigation and submit, and pushes to `/result`. State lives in a zustand store (`utils/wizard/store.ts`) persisted to `sessionStorage` (key `byadet-wizard`, versioned with a `migrate`; bump the version when the draft shape changes). Validation is zod in `utils/wizard/schema.ts`: per-step schemas whose issue messages are `TKey`s, so `t(error)` renders them. Steps 1–3 pass with any chip OR free text; budget min/max are required hard limits. Option ids live in `utils/wizard/options.ts`. Open gaps are tracked in `docs/wizard-gaps.md`.
-- **Recommend pipeline** is real. `POST /api/recommend` (`app/api/recommend/route.ts`) validates with `wizardSchema` (400 on a bad payload), gives the request a 25 s budget, and streams NDJSON `RecommendEvent`s from the async generator in `utils/pipe/recommend.ts`; `hooks/useRecommend.ts` reads the stream on `/result`. The generator runs, in order:
+- **Recommend pipeline** is real. `POST /api/recommend` (`app/api/recommend/route.ts`) validates with `wizardSchema` (400 on a bad payload), gives the request a time budget (`timeoutMs` in the route), and streams NDJSON `RecommendEvent`s from the async generator in `utils/pipe/recommend.ts`; `hooks/useRecommend.ts` reads the stream on `/result`. The generator runs, in order:
   1. **AI step 1** (`utils/ai/query.ts`, `getLLMOutput`): wizard answers → `recipient_label` + up to 6 search intents.
   2. **Shops** (`utils/pipe/fetchCandidates.ts`): every intent is searched at every shop in `utils/partners/shops.ts` in parallel, 8 s per shop; a shop counts as failed only when every intent failed. Shops are `PartnerAdapter`s (`utils/partners/types.ts`); Digikala lives in `utils/partners/digikala.ts` on top of the shared `utils/partners/http.ts` (`partnerFetchJson`, one retry on 429/5xx, `PartnerError`). Each shop is wrapped once, at module level, with `withCache(withCooldown(withLimit(adapter)))` from `utils/partners/wrappers/`; never wrap per request, the wrappers keep shared state.
   3. **Hard filters** (`utils/pipe/filters.ts`, keywords in `utils/pipe/filterKeywords.ts`): stock, budget, dislikes/allergies/already-owns by whole-word match on the normalised title (`utils/text/normalise.ts`), and duplicates (cheapest kept).
@@ -65,7 +60,7 @@ The `/api/recommend` stream is a contract between server and client. Do not brea
 1. **One event per line, written only by `encodeEvent`.** A line is `JSON.stringify(event) + "\n"`: exactly `"\n"`, no trailing space, no other newlines. Never build lines by hand.
 2. **Read only through `parseEvent`.** Never `JSON.parse(line) as RecommendEvent` or annotate a `JSON.parse` result as an event. `parseEvent` never throws and returns `null` for blank, broken or unknown lines; skip those.
 3. **Imports flow one way: `types.ts` ← `events.ts` ← `schema.ts`.** `types.ts` imports nothing from the pipe, `events.ts` uses only `import type` from `types.ts` and never imports zod, and only code that reads untrusted data imports `schema.ts`.
-4. **Type and schema change together.** `recommendEventSchema` ends in `satisfies z.ZodType<RecommendEvent>`, so a field added to the type breaks the build until the schema matches. Fields added only to the schema are not caught by the compiler; the tests in `utils/pipe/events.test.ts` are. Adding a stage or error code means updating `STAGES`/`ERROR_CODES`, the union, the schema, `SAMPLES` in the tests, and `waiting.stages.*` in `fa.ts` (checked by `utils/pipe/stageCopy.test.ts`).
+4. **Type and schema change together.** `recommendEventSchema` ends in `satisfies z.ZodType<RecommendEvent>`. Update the event type and its schema together. Adding a stage or error code means updating `STAGES`/`ERROR_CODES`, the union, the schema, and the corresponding copy in `fa.ts`.
 5. **Every stream ends with exactly one terminal event, `result` or `error`** (`isTerminalEvent`), and nothing is sent after it. A single shop failing is a `partner_failed` event followed by a partial `result`, never an `error` (spec: one partner failing must not fail the request).
 
 Product ids are `"<partner>:<partnerProductId>"`, and `Product.url` is the canonical page without tracking; affiliate links go in `ResultItem.affiliateUrl`.

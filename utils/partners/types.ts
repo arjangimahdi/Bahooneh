@@ -1,3 +1,4 @@
+import type { RequestContext } from "../monitor/context";
 import { PartnerId, Product } from "../pipe/types";
 
 export interface SearchQuery {
@@ -10,7 +11,7 @@ export interface SearchQuery {
 export interface PartnerAdapter {
     id: PartnerId;
     affiliateUrl(product: Product): string;
-    search: (query: SearchQuery, signal: AbortSignal) => Promise<Product[]>;
+    search: (query: SearchQuery, signal: AbortSignal, ctx?: RequestContext) => Promise<Product[]>;
 }
 
 export class PartnerError extends Error {
