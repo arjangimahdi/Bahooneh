@@ -12,6 +12,7 @@ import BudgetStep from "./steps/budget";
 import WizardIndicator from "./WizardIndicator";
 import WizardNavigation from "./WizardNavigation";
 import { useRouter } from "next/navigation";
+import { track } from "@/utils/monitor/track";
 
 const STEP_COMPONENTS: Record<WizardStepId, ComponentType> = {
     target: TargetStep,
@@ -24,6 +25,8 @@ const STEP_COMPONENTS: Record<WizardStepId, ComponentType> = {
 const WIZARD_LENGTH = WIZARD_STEPS.length;
 
 export default function WizardShell() {
+    const startTracked = useRef(false);
+
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const currentStepIndex = useWizardStore((state) => state.currentStepIndex);
@@ -45,10 +48,18 @@ export default function WizardShell() {
         window.scrollTo({ top: 0 });
     }, [currentStepIndex]);
 
+    useEffect(() => {
+        if (startTracked.current) return;
+        startTracked.current = true;
+        track("wizard_started");
+    }, []);
+
     const submit = () => {
         if (isSubmitting) return;
         if (!validateAll()) return;
         setIsSubmitting(true);
+        track("wizard_step_completed", { step: "budget" });
+        track("wizard_submitted");
         router.push("/result");
     };
 

@@ -1,3 +1,4 @@
+import { getTrackingSessionId } from "@/utils/monitor/track";
 import { ErrorCode, isTerminalEvent, STAGES } from "@/utils/pipe/events";
 import { parseEvent } from "@/utils/pipe/schema";
 import { PartnerId, ResultItem } from "@/utils/pipe/types";
@@ -39,9 +40,13 @@ export function useRecommend(payload: WizardPayload | null) {
 
         async function hitRecommend() {
             try {
+                const headers = new Headers({ "content-type": "application/json" });
+                const sid = getTrackingSessionId();
+                if (sid) headers.set("x-session-id", sid);
+
                 const res = await fetch("/api/recommend", {
                     method: "POST",
-                    headers: { "content-type": "application/json" },
+                    headers,
                     body: JSON.stringify(payload),
                     signal: controller.signal,
                 });

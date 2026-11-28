@@ -86,6 +86,20 @@ function createMetrics() {
         registers: [registry],
     });
 
+    const funnelEvents = new Counter({
+        name: "byadet_funnel_events_total",
+        help: "Browser funnel events, by event name, wizard step or results state",
+        labelNames: ["event", "source", "step", "state"] as const,
+        registers: [registry],
+    });
+
+    const productClicks = new Counter({
+        name: "byadet_product_clicks_total",
+        help: "Affiliate product clicks, by partner and rationale availability",
+        labelNames: ["partner", "hasRationale", "source"] as const,
+        registers: [registry],
+    });
+
     return {
         registry,
         recommendRequests,
@@ -99,6 +113,8 @@ function createMetrics() {
         limitWait,
         candidates,
         curationFallbacks,
+        funnelEvents,
+        productClicks,
     };
 }
 
