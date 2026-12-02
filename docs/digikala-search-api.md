@@ -1,8 +1,8 @@
 # Digikala search API notes
 
-Captured on 2026-10-29 with 9 requests (1.5 s apart, browser-like headers, no cookies). Search term for every test: `هدفون بی‌سیم`.
+Captured on 2026-10-29 with 9 requests (1.5 s apart, browser-like headers, no cookies). Search term for every request: `هدفون بی‌سیم`.
 
-`digikala-search.json` is the raw, untouched body of:
+The sample response came from:
 
 ```
 GET https://api.digikala.com/discovery/api/v2/search?page=1&sort=7&q=هدفون%20بی‌سیم

@@ -25,14 +25,13 @@ Then open http://localhost:3000.
 | --- | --- |
 | `pnpm dev` | Start the dev server |
 | `pnpm build` / `pnpm start` | Production build and serve |
-| `pnpm test` | Run the unit tests (vitest) |
 | `pnpm typecheck` | Type-check with `tsc` |
 | `pnpm lint` | Lint with ESLint |
 | `pnpm fill` | Click through the wizard in an open Chrome tab (needs Chrome started with `--remote-debugging-port=9222`) |
 
 ## Stack
 
-Next.js 16 (App Router, React 19, React Compiler) · Tailwind CSS v4 · zustand · zod · vitest · Vazirmatn font.
+Next.js 16 (App Router, React 19, React Compiler) · Tailwind CSS v4 · zustand · zod · Vazirmatn font.
 
 ## Docs
 

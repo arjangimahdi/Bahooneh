@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
+import { mockProvidersEnabled } from "./utils/mockProviders";
+
+mockProvidersEnabled();
 
 const nextConfig: NextConfig = {
-    /* config options here */
     reactCompiler: true,
+    serverExternalPackages: ["pino", "pino-pretty", "pino-loki", "prom-client"],
 };
 
 export default nextConfig;

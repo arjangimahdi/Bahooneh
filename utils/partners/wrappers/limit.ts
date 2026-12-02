@@ -1,3 +1,6 @@
+import { backgroundContext } from "../../monitor/context";
+import { metrics } from "../../monitor/metrics";
+import { observe } from "../../monitor/telemetry";
 import { PartnerAdapter, SearchQuery } from "../types";
 
 export const MAX_TICKETS = 3;
@@ -19,11 +22,12 @@ export function withLimit(adapter: PartnerAdapter, options: LimitOptions = {}): 
 
     return {
         ...adapter,
-        async search(query: SearchQuery, signal: AbortSignal) {
+        async search(query: SearchQuery, signal: AbortSignal, ctx = backgroundContext) {
             if (signal.aborted) {
                 throw signal.reason;
             }
 
+            const start = performance.now();
             if (active < maxTickets) {
                 active += 1;
             } else {
@@ -48,7 +52,13 @@ export function withLimit(adapter: PartnerAdapter, options: LimitOptions = {}): 
                 });
             }
             try {
-                return await adapter.search(query, signal);
+                observe(() =>
+                    metrics.limitWait.observe(
+                        { partner: adapter.id, source: ctx.source },
+                        (performance.now() - start) / 1000
+                    )
+                );
+                return await adapter.search(query, signal, ctx);
             } finally {
                 release();
             }

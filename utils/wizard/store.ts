@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { track } from "@/utils/monitor/track";
 import { ownsForInterests, WIZARD_STEPS } from "./options";
 import type {
     Interest,
@@ -82,7 +83,9 @@ export const useWizardStore = create<WizardStore>()(
 
             next: () => {
                 const { currentStepIndex, validateStep } = get();
-                if (!validateStep(WIZARD_STEPS[currentStepIndex])) return;
+                const step = WIZARD_STEPS[currentStepIndex];
+                if (!validateStep(step) || currentStepIndex === LAST_STEP_INDEX) return;
+                track("wizard_step_completed", { step });
                 set({ currentStepIndex: clampStep(currentStepIndex + 1) });
             },
 

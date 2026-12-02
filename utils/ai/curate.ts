@@ -1,3 +1,6 @@
+import { backgroundContext } from "../monitor/context";
+import { metrics } from "../monitor/metrics";
+import { abortOutcome, observe, recordAiOutcome } from "../monitor/telemetry";
 import { z } from "zod";
 import type { Candidate } from "../pipe/types";
 import type { WizardPayload } from "../wizard/schema";
@@ -128,26 +131,42 @@ const describeRequest = (input: CurateInput, poolText: string): string =>
         "\n"
     );
 
-export async function curate(input: CurateInput): Promise<CuratePick[]> {
+export async function curate(input: CurateInput, ctx = backgroundContext): Promise<CuratePick[]> {
     if (input.candidates.length === 0) return [];
 
     const { pool, text } = preparePool(input.candidates);
     const signal = AbortSignal.any([input.signal, AbortSignal.timeout(input.timeoutMs ?? CURATION_TIMEOUT_MS)]);
 
+    const start = performance.now();
     let picks: CuratePick[] = [];
+    let reason: "timeout" | "ai_error" | "no_usable_picks" = "no_usable_picks";
     try {
         const output = await llm().generate({
             system: SYSTEM,
             user: describeRequest(input, text),
             schema: curationSchema,
+            task: { kind: "curation", candidateCount: pool.length },
             signal,
         });
+        input.signal.throwIfAborted();
         picks = cleanPicks(output.picks, pool);
+        recordAiOutcome(ctx, "curation", picks.length > 0 ? "ok" : "bad_output", start);
     } catch (error) {
+        const outcome = signal.aborted ? abortOutcome(signal) : error instanceof LLMError ? error.kind : "internal";
+        recordAiOutcome(ctx, "curation", outcome, start);
         if (input.signal.aborted) throw error;
         if (!(error instanceof LLMError) && !signal.aborted) throw error;
+        reason = signal.aborted ? "timeout" : "ai_error";
     }
 
     input.signal.throwIfAborted();
-    return picks.length > 0 ? picks : fallbackPicks(input.candidates);
+    if (picks.length > 0) {
+        observe(() => ctx.log.info({ event: "curation.done", picks: picks.length }));
+        return picks;
+    }
+
+    const fallback = fallbackPicks(input.candidates);
+    observe(() => metrics.curationFallbacks.inc({ reason, source: ctx.source }));
+    observe(() => ctx.log.warn({ event: "curation.fallback", reason, picks: fallback.length }));
+    return fallback;
 }

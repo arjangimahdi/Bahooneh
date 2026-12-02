@@ -1,3 +1,4 @@
+import type { RequestContext } from "../monitor/context";
 import type { Product } from "../pipe/types";
 import { BROWSER_HEADERS, partnerFetchJson } from "./http";
 import type { PartnerAdapter, SearchQuery } from "./types";
@@ -118,8 +119,8 @@ export function buildSearchUrl(query: SearchQuery): string {
     return url.href;
 }
 
-async function search(query: SearchQuery, signal: AbortSignal): Promise<Product[]> {
-    const body = await partnerFetchJson("digikala", buildSearchUrl(query), { signal, headers: DIGIKALA_HEADERS });
+async function search(query: SearchQuery, signal: AbortSignal, ctx?: RequestContext): Promise<Product[]> {
+    const body = await partnerFetchJson("digikala", buildSearchUrl(query), { signal, headers: DIGIKALA_HEADERS, ctx });
     return extractProducts(body).map(toProduct).filter(notNull).slice(0, query.limit);
 }
 

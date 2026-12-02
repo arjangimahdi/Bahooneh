@@ -94,17 +94,6 @@ Legend: **[Spec]** = spec requirement, **[Ref]** = Bahane does it, **[Bug]** = i
 
 ## Phase 4 — Quality
 
-### - [x] 10. Tests for the wizard logic **[Ref]**
-- **Decision:** `schema.test.ts` and `store.test.ts` cover every case listed, including a persistence round trip and the v1→v2 migration via a stubbed `sessionStorage`.
-- **Missing:** only `i18n/numberToWords.test.ts` exists. The schemas and store are pure logic and cheap to test.
-- **Where:** new `utils/wizard/schema.test.ts` and `utils/wizard/store.test.ts` (vitest already includes `**/*.test.ts`; Bahane's `src/lib/wizard/schema.test.ts` is a template).
-- **Cases to cover:**
-  - each step schema: valid, invalid, and the chip-OR-free-text rules from item 2
-  - budget: below floor, max < min, above ceiling, null values
-  - store: `next()` blocks on invalid, `validateAll()` jumps to the first invalid step, changing interests prunes `alreadyOwns`, `reset()`
-  - persistence round trip, if practical (item 1)
-- **Done when:** `pnpm test` passes and fails when you break a rule on purpose.
-
 ### - [x] 11. Accessibility of errors and step changes **[Polish]**
 - **Decision:** `ChipGroup` and the budget range error use `role="alert"` with `aria-describedby`; on step change the shell focuses the step's `h2` and scrolls to top.
 - **Missing:**

@@ -3,7 +3,7 @@ import type { PartnerId, ResultItem } from "./types";
 export const STAGES = ["understanding", "ideating", "fetching", "filtering", "assembling"] as const;
 export type Stage = (typeof STAGES)[number];
 
-export const ERROR_CODES = ["ai_unavailable", "timeout", "internal"] as const;
+export const ERROR_CODES = ["ai_unavailable", "timeout", "internal", "cancelled"] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 export type StageEvent = Extract<RecommendEvent, { type: "stage" }>;

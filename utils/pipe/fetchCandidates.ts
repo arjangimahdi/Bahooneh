@@ -1,3 +1,4 @@
+import type { RequestContext } from "../monitor/context";
 import type { Intent } from "../ai/query";
 import type { PartnerAdapter, SearchQuery } from "../partners/types";
 import { BUDGET_CEILING, BUDGET_FLOOR } from "../wizard/options";
@@ -18,6 +19,7 @@ interface FetchInput {
     intents: Intent[];
     budget: BudgetDraft;
     signal: AbortSignal;
+    ctx?: RequestContext;
 }
 
 export function toSearchQuery(intent: Intent, budget: BudgetDraft): SearchQuery {
@@ -31,7 +33,7 @@ export function toSearchQuery(intent: Intent, budget: BudgetDraft): SearchQuery 
 
 export async function searchShop(shop: PartnerAdapter, input: FetchInput, signal: AbortSignal): Promise<ShopResult> {
     const searches = input.intents.map((intent) => {
-        return shop.search(toSearchQuery(intent, input.budget), signal);
+        return shop.search(toSearchQuery(intent, input.budget), signal, input.ctx);
     });
 
     const results = await Promise.allSettled(searches);

@@ -1,9 +1,12 @@
 import z from "zod";
 
+type GenerateTask = { kind: "intents" } | { kind: "curation"; candidateCount: number };
+
 export interface GenerateOptions<T> {
     system: string;
     user: string;
     schema: z.ZodType<T>;
+    task: GenerateTask;
     signal?: AbortSignal;
 }
 

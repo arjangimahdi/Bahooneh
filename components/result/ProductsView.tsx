@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { LogoMark } from "@/components/Logo";
 import { formatToman, t, toPersianDigits } from "@/i18n";
+import { track } from "@/utils/monitor/track";
 import type { PartnerId, ResultItem } from "@/utils/pipe/types";
 import { WIZARD_STEPS } from "@/utils/wizard/options";
 import { useWizardStore } from "@/utils/wizard/store";
@@ -54,8 +55,11 @@ function PartnerNotices({ failedPartners }: { failedPartners: PartnerId[] }) {
     );
 }
 
-function ProductCard({ item: { product, affiliateUrl, rationale } }: { item: ResultItem }) {
+function ProductCard({ item: { product, affiliateUrl, rationale }, position }: { item: ResultItem; position: number }) {
     const partner = t(`partners.${product.partner}`);
+    const hasRationale = rationale !== "";
+    const trackClick = () =>
+        track("product_clicked", { partner: product.partner, position, hasRationale, productId: product.id });
 
     return (
         <li className="flex gap-4 rounded-card border border-line bg-surface p-4">
@@ -67,7 +71,7 @@ function ProductCard({ item: { product, affiliateUrl, rationale } }: { item: Res
                         width={112}
                         height={112}
                         unoptimized
-                        className="size-full object-contain"
+                        className="size-full object-contain object-center"
                     />
                 ) : (
                     <LogoMark className="size-10 text-accent" />
@@ -86,7 +90,7 @@ function ProductCard({ item: { product, affiliateUrl, rationale } }: { item: Res
                     </div>
                 </div>
 
-                {rationale !== "" && (
+                {hasRationale && (
                     <div className="flex flex-col gap-1 rounded-card bg-accent-soft/50 px-3 py-2">
                         <span className="text-xs font-semibold text-ink">{t("results.why")}</span>
                         <p className="text-sm leading-relaxed text-ink">{rationale}</p>
@@ -97,6 +101,10 @@ function ProductCard({ item: { product, affiliateUrl, rationale } }: { item: Res
                     href={affiliateUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={trackClick}
+                    onAuxClick={(event) => {
+                        if (event.button === 1) trackClick();
+                    }}
                     className="self-start rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-ink shadow-sm transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                     {t("results.viewOn", { partner })}
@@ -107,7 +115,17 @@ function ProductCard({ item: { product, affiliateUrl, rationale } }: { item: Res
 }
 
 export function ProductsView({ items, failedPartners }: Props) {
-    if (items.length === 0) {
+    const viewTracked = useRef(false);
+    const count = items.length;
+    const state = count === 0 ? "empty" : count < FEW_RESULTS ? "few" : "results";
+
+    useEffect(() => {
+        if (viewTracked.current) return;
+        viewTracked.current = true;
+        track("results_viewed", { state, count });
+    }, [state, count]);
+
+    if (state === "empty") {
         return (
             <section className="anim-rise mx-auto flex w-full max-w-xl flex-col items-center gap-5 py-10 text-center">
                 <LogoMark className="h-14 w-14 text-accent" />
@@ -128,22 +146,20 @@ export function ProductsView({ items, failedPartners }: Props) {
         <section className="anim-rise mx-auto flex w-full max-w-2xl flex-col gap-6 py-10">
             <header className="flex flex-col gap-2">
                 <h1 className="text-2xl font-bold text-ink">{t("results.title")}</h1>
-                <p className="leading-relaxed text-muted">
-                    {t("results.subtitle", { count: toPersianDigits(items.length) })}
-                </p>
+                <p className="leading-relaxed text-muted">{t("results.subtitle", { count: toPersianDigits(count) })}</p>
             </header>
 
             <PartnerNotices failedPartners={failedPartners} />
 
-            {items.length < FEW_RESULTS && (
+            {state === "few" && (
                 <p role="status" className="rounded-card bg-accent-soft/50 px-4 py-2 text-sm leading-relaxed text-ink">
                     {t("results.partial")}
                 </p>
             )}
 
             <ul className="flex flex-col gap-3">
-                {items.map((item) => (
-                    <ProductCard key={item.product.id} item={item} />
+                {items.map((item, index) => (
+                    <ProductCard key={item.product.id} item={item} position={index + 1} />
                 ))}
             </ul>
 
