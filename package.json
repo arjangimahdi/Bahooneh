@@ -10,6 +10,7 @@
         "start": "next start",
         "lint": "eslint",
         "typecheck": "tsc --noEmit",
+        "loadtest": "tsx loadtest/run.ts",
         "ollama:up": "docker compose up -d ollama ollama-pull",
         "ollama:down": "docker compose down",
         "ollama:logs": "docker compose logs -f ollama",

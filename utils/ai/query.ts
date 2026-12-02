@@ -118,6 +118,7 @@ export async function getLLMOutput(
             schema: intentsOutputSchema,
             system: SYSTEM,
             user: describeUserPayload(payload),
+            task: { kind: "intents" },
             signal,
         });
 

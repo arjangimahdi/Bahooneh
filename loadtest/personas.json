@@ -1,0 +1,147 @@
+[
+    {
+        "target": { "ageRange": "30s", "gender": "female", "relationship": "friend", "freeText": "" },
+        "occasion": {
+            "occasion": "birthday",
+            "vibe": ["playful"],
+            "situation": null,
+            "preference": "either",
+            "freeText": ""
+        },
+        "interests": { "interests": ["reading"], "habits": ["tea"], "footballTeam": "", "freeText": "" },
+        "antiPrefs": { "dislikes": [], "allergies": [], "alreadyOwns": ["ereader"], "freeText": "" },
+        "budget": { "min": 100000, "max": 400000, "preset": null }
+    },
+    {
+        "target": { "ageRange": "30s", "gender": "male", "relationship": "partner", "freeText": "" },
+        "occasion": {
+            "occasion": "anniversary",
+            "vibe": ["romantic", "sentimental"],
+            "situation": null,
+            "preference": "keepsake",
+            "freeText": ""
+        },
+        "interests": { "interests": ["art", "music"], "habits": ["photography"], "footballTeam": "", "freeText": "" },
+        "antiPrefs": { "dislikes": ["noPerfume"], "allergies": [], "alreadyOwns": ["drawingTablet"], "freeText": "" },
+        "budget": { "min": 125000, "max": 700000, "preset": null }
+    },
+    {
+        "target": { "ageRange": "20s", "gender": "unspecified", "relationship": "sibling", "freeText": "" },
+        "occasion": {
+            "occasion": "wedding",
+            "vibe": ["formal"],
+            "situation": "movedHome",
+            "preference": "useful",
+            "freeText": ""
+        },
+        "interests": {
+            "interests": ["homeCooking", "travel"],
+            "habits": ["plants"],
+            "footballTeam": "",
+            "freeText": ""
+        },
+        "antiPrefs": { "dislikes": [], "allergies": [], "alreadyOwns": ["airfryer"], "freeText": "" },
+        "budget": { "min": 150000, "max": 1000000, "preset": null }
+    },
+    {
+        "target": { "ageRange": "50plus", "gender": "female", "relationship": "parent", "freeText": "" },
+        "occasion": {
+            "occasion": "apology",
+            "vibe": ["sentimental"],
+            "situation": "retired",
+            "preference": "keepsake",
+            "freeText": ""
+        },
+        "interests": {
+            "interests": ["reading", "art"],
+            "habits": ["plants", "tea"],
+            "footballTeam": "",
+            "freeText": ""
+        },
+        "antiPrefs": { "dislikes": [], "allergies": ["fragrance"], "alreadyOwns": [], "freeText": "" },
+        "budget": { "min": 110000, "max": 200000, "preset": null }
+    },
+    {
+        "target": { "ageRange": "teen", "gender": "female", "relationship": "sibling", "freeText": "" },
+        "occasion": {
+            "occasion": "graduation",
+            "vibe": ["practical"],
+            "situation": "studying",
+            "preference": "useful",
+            "freeText": ""
+        },
+        "interests": { "interests": ["tech", "gaming"], "habits": ["podcast"], "footballTeam": "", "freeText": "" },
+        "antiPrefs": { "dislikes": [], "allergies": [], "alreadyOwns": ["gamingHeadset", "powerbank"], "freeText": "" },
+        "budget": { "min": 80000, "max": 350000, "preset": null }
+    },
+    {
+        "target": { "ageRange": "30s", "gender": "male", "relationship": "colleague", "freeText": "" },
+        "occasion": {
+            "occasion": "housewarming",
+            "vibe": ["practical"],
+            "situation": "movedHome",
+            "preference": "useful",
+            "freeText": ""
+        },
+        "interests": { "interests": ["homeCooking", "art"], "habits": ["coffee"], "footballTeam": "", "freeText": "" },
+        "antiPrefs": { "dislikes": ["noFood"], "allergies": [], "alreadyOwns": ["coffeeMaker"], "freeText": "" },
+        "budget": { "min": 150000, "max": 500000, "preset": null }
+    },
+    {
+        "target": { "ageRange": "20s", "gender": "unspecified", "relationship": "friend", "freeText": "" },
+        "occasion": {
+            "occasion": "justBecause",
+            "vibe": ["playful"],
+            "situation": "newHobby",
+            "preference": "either",
+            "freeText": ""
+        },
+        "interests": { "interests": ["outdoor", "fitness"], "habits": ["cycling"], "footballTeam": "", "freeText": "" },
+        "antiPrefs": { "dislikes": ["noClothes"], "allergies": [], "alreadyOwns": ["tent"], "freeText": "" },
+        "budget": { "min": 50000, "max": 250000, "preset": null }
+    },
+    {
+        "target": { "ageRange": "40s", "gender": "unspecified", "relationship": "boss", "freeText": "" },
+        "occasion": {
+            "occasion": "corporate",
+            "vibe": ["formal"],
+            "situation": "newJob",
+            "preference": "useful",
+            "freeText": ""
+        },
+        "interests": { "interests": ["tech", "reading"], "habits": ["coffee"], "footballTeam": "", "freeText": "" },
+        "antiPrefs": { "dislikes": ["noGag"], "allergies": [], "alreadyOwns": [], "freeText": "" },
+        "budget": { "min": 140000, "max": 180000, "preset": null }
+    },
+    {
+        "target": { "ageRange": "50plus", "gender": "male", "relationship": "parent", "freeText": "" },
+        "occasion": {
+            "occasion": "nowruz",
+            "vibe": ["sentimental"],
+            "situation": null,
+            "preference": "either",
+            "freeText": ""
+        },
+        "interests": { "interests": ["music", "art"], "habits": ["boardGames"], "footballTeam": "", "freeText": "" },
+        "antiPrefs": { "dislikes": [], "allergies": ["latex"], "alreadyOwns": ["speaker"], "freeText": "" },
+        "budget": { "min": 120000, "max": 320000, "preset": null }
+    },
+    {
+        "target": { "ageRange": "40s", "gender": "female", "relationship": "inLaw", "freeText": "" },
+        "occasion": {
+            "occasion": "yalda",
+            "vibe": ["playful", "sentimental"],
+            "situation": null,
+            "preference": "keepsake",
+            "freeText": ""
+        },
+        "interests": {
+            "interests": ["homeCooking", "reading"],
+            "habits": ["sweetTooth"],
+            "footballTeam": "",
+            "freeText": ""
+        },
+        "antiPrefs": { "dislikes": [], "allergies": ["nuts"], "alreadyOwns": [], "freeText": "" },
+        "budget": { "min": 90000, "max": 300000, "preset": null }
+    }
+]

@@ -2,6 +2,7 @@ import { backgroundContext, type RequestContext } from "../monitor/context";
 import { metrics } from "../monitor/metrics";
 import { abortOutcome, observe } from "../monitor/telemetry";
 import type { PartnerId } from "../pipe/types";
+import { sleep } from "../sleep";
 import { PartnerError } from "./types";
 
 export const RETRY_DELAY_MS = 800;
@@ -19,21 +20,6 @@ export interface PartnerFetchOptions {
     ctx?: RequestContext;
 }
 
-export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-    return new Promise((resolve, reject) => {
-        signal?.throwIfAborted();
-        const onAbort = () => {
-            clearTimeout(timer);
-            reject(signal?.reason);
-        };
-        const timer = setTimeout(() => {
-            signal?.removeEventListener("abort", onAbort);
-            resolve();
-        }, ms);
-        signal?.addEventListener("abort", onAbort, { once: true });
-    });
-}
-
 export function httpStatus(status: number): string {
     if (status === 403 || status === 429) return String(status);
     if (status >= 500) return "5xx";
@@ -41,18 +27,18 @@ export function httpStatus(status: number): string {
     return status >= 200 && status < 300 ? "200" : "other_http";
 }
 
-export async function partnerFetchJson(
+export async function partnerFetchResponse(
     partner: PartnerId,
-    url: string,
-    { signal, headers, ctx = backgroundContext }: PartnerFetchOptions
-): Promise<unknown> {
+    fetchResponse: () => Promise<Response>,
+    { signal, ctx = backgroundContext }: Pick<PartnerFetchOptions, "signal" | "ctx">
+): Promise<Response> {
     const send = async () => {
         signal?.throwIfAborted();
         const start = performance.now();
         const labels = { partner, source: ctx.source };
         let status = "unreachable";
         try {
-            const response = await fetch(url, { signal, headers, cache: "no-store" });
+            const response = await fetchResponse();
             status = httpStatus(response.status);
             return response;
         } catch (error) {
@@ -75,6 +61,16 @@ export async function partnerFetchJson(
     }
 
     if (!res.ok) throw new PartnerError("request failed", partner, res.status);
+    return res;
+}
+
+export async function partnerFetchJson(
+    partner: PartnerId,
+    url: string,
+    options: PartnerFetchOptions
+): Promise<unknown> {
+    const { signal, headers } = options;
+    const res = await partnerFetchResponse(partner, () => fetch(url, { signal, headers, cache: "no-store" }), options);
 
     try {
         return await res.json();

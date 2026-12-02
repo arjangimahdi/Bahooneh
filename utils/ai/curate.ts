@@ -145,6 +145,7 @@ export async function curate(input: CurateInput, ctx = backgroundContext): Promi
             system: SYSTEM,
             user: describeRequest(input, text),
             schema: curationSchema,
+            task: { kind: "curation", candidateCount: pool.length },
             signal,
         });
         input.signal.throwIfAborted();

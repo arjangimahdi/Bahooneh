@@ -266,7 +266,21 @@ const fa = {
     partners: {
         digikala: "دیجی‌کالا",
         snapshop: "اسنپ‌شاپ",
-        mock: "فروشگاه آزمایشی",
+        mock: "فروشگاه آزمایشی سرو",
+        mockmahoor: "فروشگاه آزمایشی ماهور",
+    },
+    mockShop: {
+        notebook: "دفتر یادداشت خط دار",
+        sketchbook: "دفتر طراحی آبرنگ",
+        waterBottle: "بطری آب ورزشی",
+        gridNotebook: "دفتر یادداشت شطرنجی",
+        ceramicMug: "ماگ سرامیکی ساده",
+        deskLamp: "چراغ مطالعه رومیزی",
+    },
+    mockAI: {
+        recipientLabel: "گیرنده‌ی هدیه",
+        searchTerm: "دفتر یادداشت",
+        rationale: "برای یادداشت‌های روزمره کاربردیه.",
     },
     a11y: {
         logo: "لوگوی به یادت",

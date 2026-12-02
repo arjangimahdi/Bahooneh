@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { mockProvidersEnabled } from "./utils/mockProviders";
+
+mockProvidersEnabled();
 
 const nextConfig: NextConfig = {
     reactCompiler: true,

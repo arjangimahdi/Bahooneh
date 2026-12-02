@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ERROR_CODES, type RecommendEvent } from "./events";
-import { PARTNER_IDS, type Product, type ResultItem } from "./types";
+import { MOCK_PRODUCT_IMAGE_PATH, PARTNER_IDS, type Product, type ResultItem } from "./types";
 
 export const partnerIdSchema = z.enum(PARTNER_IDS);
 
@@ -8,7 +8,7 @@ export const productSchema = z.object({
     id: z.string(),
     partner: partnerIdSchema,
     title: z.string(),
-    imageUrl: z.url().nullable(),
+    imageUrl: z.union([z.url(), z.literal(MOCK_PRODUCT_IMAGE_PATH)]).nullable(),
     price: z.number(),
     url: z.url(),
     rating: z.number().optional(),

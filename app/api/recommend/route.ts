@@ -1,3 +1,4 @@
+import { mockProvidersEnabled } from "@/utils/mockProviders";
 import { createRequestContext } from "@/utils/monitor/context";
 import { metrics } from "@/utils/monitor/metrics";
 import { observe } from "@/utils/monitor/telemetry";
@@ -9,7 +10,19 @@ import { type NextRequest, NextResponse } from "next/server";
 type AbortCause = "cancelled" | "timeout";
 type Outcome = ErrorCode | "result" | "empty";
 
+export function HEAD() {
+    const enabled = mockProvidersEnabled();
+    return new Response(null, {
+        status: enabled ? 204 : 404,
+        headers: { "cache-control": "no-store", "x-byadet-mock-providers": enabled ? "1" : "0" },
+    });
+}
+
 export async function POST(request: NextRequest) {
+    if (request.headers.get("x-traffic-source") === "k6" && !mockProvidersEnabled()) {
+        return NextResponse.json({ error: "mock_providers_required" }, { status: 403 });
+    }
+
     const body = await request.json().catch(() => null);
     const parsed = wizardSchema.safeParse(body);
     if (!parsed.success) {

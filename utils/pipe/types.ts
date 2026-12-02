@@ -1,7 +1,9 @@
 import type { Intent } from "../ai/query";
 
-export const PARTNER_IDS = ["digikala", "snapshop", "mock"] as const;
+export const PARTNER_IDS = ["digikala", "snapshop", "mock", "mockmahoor"] as const;
 export type PartnerId = (typeof PARTNER_IDS)[number];
+
+export const MOCK_PRODUCT_IMAGE_PATH = "/mock-product-placeholder.png";
 
 export interface Product {
     id: string;

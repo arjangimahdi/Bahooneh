@@ -71,7 +71,7 @@ function ProductCard({ item: { product, affiliateUrl, rationale }, position }: {
                         width={112}
                         height={112}
                         unoptimized
-                        className="size-full object-contain"
+                        className="size-full object-contain object-center"
                     />
                 ) : (
                     <LogoMark className="size-10 text-accent" />
